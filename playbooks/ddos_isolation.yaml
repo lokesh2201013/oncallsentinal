@@ -1,0 +1,27 @@
+name: ddos_isolation
+description: "Isolate a node under DDoS, block attacker IPs, spin replacement"
+version: "1.0.0"
+tasks:
+  - id: reroute_traffic
+    handler: RerouteTrafficHandler
+    timeout: 30s
+    max_retries: 2
+    depends_on: []
+
+  - id: block_attacker_ips
+    handler: FirewallBlockHandler
+    timeout: 60s
+    max_retries: 3
+    depends_on: [reroute_traffic]
+
+  - id: spin_replacement_node
+    handler: SpinReplacementHandler
+    timeout: 300s
+    max_retries: 1
+    depends_on: [reroute_traffic]
+
+  - id: notify_oncall
+    handler: SlackNotifyHandler
+    timeout: 15s
+    max_retries: 2
+    depends_on: [block_attacker_ips, spin_replacement_node]
